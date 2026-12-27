@@ -11,6 +11,7 @@ window.NET={
    await load('firebase-app-compat.js');await Promise.all([load('firebase-auth-compat.js'),load('firebase-database-compat.js')]);
    firebase.initializeApp(window.FB_CONFIG);
    const a=firebase.auth();
+   if(/[?&]t=/.test(location.search))await a.setPersistence('none'); // 시험용: 탭마다 다른 사람
    const u=await new Promise((ok,no)=>{const x=a.onAuthStateChanged(u=>{if(u){x();ok(u)}else a.signInAnonymously().catch(no)},no)});
    db=firebase.database();r('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
    return u.uid;
