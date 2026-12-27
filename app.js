@@ -13,8 +13,8 @@ const HORSE=c=>`<svg aria-hidden="true" viewBox="-18 -16 124 88"><g stroke="#1A1
 /* ===== 게임 소개 ===== */
 const GAMES={
 deb:{n:'아무말대잔치',o:'엠씨를 꼬시는 토론. 진 편이 벌칙!',m:['3명부터','10~12분'],s:'엠씨를 꼬시는 토론, 10~12분',d:'엠씨를 꼬시면 이기는 토론, 10~12분',min:3,p:'엠씨 포함 5명부터 제맛 (최소 3명)',h:['랜덤으로 뽑힌 엠씨가 주제 3장 중 1장을 골라 읽어요.','찬성, 반대 자리를 선착순으로 차지해요. 늦으면 남은 편!','6분 동안 자유토론. 엠씨는 입틀막과 너 말해봐를 2번씩 써요.','한 명당 30초씩 마지막 발언을 해요.','엠씨 혼자 승자를 정하고, 진 편이 벌칙을 받아요.']},
-vote:{n:'지목투표',o:'질문에 딱 맞는 사람 찍기. 1등이 벌칙!',m:['3명부터','1분'],s:'익명, 공개 / 1분',d:'제일 찔리는 사람 찍기, 1분',min:3,p:'4명부터 제맛 (최소 3명)',h:['익명으로 할지 공개로 할지 정해요.','질문을 보고 딱 맞는 사람을 한 명 찍어요.','익명은 몇 표인지만, 공개는 누가 찍었는지도 나와요.','제일 많이 찍힌 사람이 벌칙을 받아요.']},
-liar:{n:'라이어게임',o:'혼자만 단어를 모르는 라이어를 찾아요.',m:['3명부터','5분'],s:'거짓말 잡기 / 5분',d:'거짓말쟁이 잡기, 5분',min:3,p:'4명부터 제맛 (최소 3명)',h:['주제는 모두에게 보여요. 단어는 나만 몰래 봐요.','라이어 한 명은 단어를 모르고 주제만 알아요.','돌아가며 단어를 한마디씩 설명해요. 너무 뻔하면 라이어가 눈치채요.','수상한 사람을 투표해요. 라이어를 잡으면 라이어가, 놓치면 나머지가 벌칙!']},
+vote:{n:'지목투표',o:'질문에 제일 잘 맞을 것 같은 사람 찍기!',m:['3명부터','1분'],s:'익명, 공개 / 1분',d:'질문에 제일 잘 맞을 것 같은 사람 찍기, 1분',min:3,p:'4명부터 제맛 (최소 3명)',h:['익명으로 할지 공개로 할지 정해요.','질문에 제일 잘 맞을 것 같은 사람을 한 명 찍어요.','익명은 몇 표인지만, 공개는 누가 찍었는지도 나와요.','제일 많이 찍힌 사람이 벌칙을 받아요.']},
+liar:{n:'라이어게임',o:'단어 모르는 라이어 찾기. 못 찾으면 라이어 승리!',m:['3명부터','5분'],s:'거짓말 잡기 / 5분',d:'거짓말쟁이 잡기, 5분',min:3,p:'4명부터 제맛 (최소 3명)',h:['주제는 모두에게 보여요. 단어는 나만 몰래 봐요.','라이어 한 명은 단어를 모르고 주제만 알아요.','돌아가며 단어를 한마디씩 설명해요. 너무 뻔하면 라이어가 눈치채요.','수상한 사람을 투표해요. 라이어를 못 찾으면 라이어 승리!','라이어를 찾아도 끝이 아니에요. 라이어가 마지막에 단어를 맞히면 라이어 승리!','진 쪽이 벌칙을 받아요.']},
 race:{n:'흔들기경마',o:'폰을 흔들어 말을 달려요. 꼴찌가 벌칙!',m:['2명부터','30초'],s:'폰 꽉 잡고 / 30초',d:'폰 흔들어 달리기, 30초',min:2,p:'2명부터',h:['폰을 꽉 잡고 옆 사람과 떨어져 서요.','박자에 맞춰 흔들면 내 말이 달려요.','너무 빨리 흔들면 말이 넘어져요. 세게 말고 일정하게!','꼴찌로 들어온 사람이 벌칙을 받아요.']},
 bomb:{n:'폭탄돌리기',o:'단어 말하고 넘기기. 터지면 벌칙!',m:['2명부터','1분'],s:'시간은 랜덤',d:'단어 말하고 넘기기, 40~80초',min:2,p:'3명부터 제맛 (최소 2명)',h:['주제가 나오면 맞는 단어를 하나 말해요.','말했으면 바로 다음 사람에게 넘겨요.','이미 나온 단어면 친구들이 무효를 눌러요. 폭탄이 되돌아와요!','폭탄은 언제 터질지 몰라요. 들고 있던 사람이 벌칙!']}
 };
@@ -158,7 +158,7 @@ async function tally_(g){
  const v=await NET.get('votes/'+S.code)||{},n={};for(const u of g.pl)if(v[u]&&g.pl.includes(v[u]))n[v[u]]=(n[v[u]]||0)+1;
  const mx=Math.max(0,...Object.values(n)),top=Object.keys(n).filter(u=>n[u]===mx);
  if(g.k==='vote')await put({ph:'res',cnt:n,top,who:g.anon?null:v,dn:null});
- else{const h=await hsec();await put({ph:'res',cnt:n,acc:top.length===1?top[0]:null,liar:h.l,w:h.w,win:top.length===1&&top[0]===h.l,dn:null})}
+ else{const h=await hsec();const hit=top.length===1&&top[0]===h.l;await put({ph:hit?'guess':'res',cnt:n,acc:top.length===1?top[0]:null,liar:h.l,w:hit?null:h.w,win:hit?null:false,dn:null})}
  await NET.del('votes/'+S.code)}
 async function liarNext(g){const i=g.i+1;await put(i>=g.ord.length?{ph:'mid',i}:{i})}
 const debs=g=>g.pl.filter(u=>u!==g.mc);
@@ -235,7 +235,8 @@ liar(g){const s=S.sec||{},t=gtop('라이어 1명'),cat=`<div class="c"><h1 class
  if(g.ph==='talk'){const u=g.ord[g.i],my=u===S.uid;return scr('bg-liar',`${t}${cat}<h1 class="d c pop" style="font-size:52px">${my?'내 차례!':nme(u)+' 차례'}</h1><p class="p c">${my?'단어를 한마디로 설명하세요':'잘 듣고 수상한 사람을 찾으세요'}</p>${flip()}<div class="grow bar">${g.ord.map((x,i)=>`<div class="${i===g.i?'top1':''}" ${i<g.i?'style="opacity:.5"':''}>${i+1}. ${nme(x)}</div>`).join('')}</div>${my||host()?btn(my?'말했어요, 다음':'다음 사람으로','lnext',my?'w':'o'):''}`)}
  if(g.ph==='mid')return scr('bg-liar',`${t}${cat}<div class="grow art" style="margin:0 -20px">${LIARART}</div><h1 class="d c">누가 수상해요?</h1><p class="p c">다 같이 이야기해 보세요</p>${flip()}${host()?`<div class="two">${btn('한 바퀴 더','lmore','o')}${btn('투표하기','lvote','w')}</div>`:'<p class="p b c">방장이 투표를 열어요</p>'}`);
  if(g.ph==='vote'){const d=(g.dn||{})[S.uid]||S.l.sent;return scr('bg-liar',`${t}${cat}<h1 class="d c">라이어는 누구?</h1>${d?`<p class="p b c">투표 완료! ${waitN(g)}</p><div class="grow"></div>${host()?btn('그만 기다리고 결과 보기','tally','w'):''}`:`<div class="grow list">${namesG(g,'pick')}</div>${btn('이 사람으로 확정','cast','w','',S.l.pick?'':'disabled')}`}`)}
- const n=g.cnt||{};return scr('bg-liar',`${t}<div class="grow art" style="margin:0 -20px">${LIARART}</div><p class="p b c">${g.acc?`제일 많이 찍힌 사람: ${nme(g.acc)}`:'표가 갈렸어요!'}</p><h1 class="d c pop" style="color:#FFC917">${g.win?'라이어를 잡았다!':'라이어 승리!'}</h1><div class="card c"><p class="p b">라이어는</p><p class="d" style="font-size:44px">${nme(g.liar)}</p><p class="p b">단어는 "${esc(g.w)}"</p></div><p class="p c">${g.pl.filter(u=>n[u]).sort((a,b)=>n[b]-n[a]).map(u=>`${nme(u)} ${n[u]}표`).join(', ')}</p><p class="p b c">${g.win?nme(g.liar)+' 벌칙!':'라이어 빼고 모두 벌칙!'}</p>${share_}${again()}`)},
+ if(g.ph==='guess'){const me=g.liar===S.uid;return scr('bg-liar',`${t}${cat}<div class="grow art" style="margin:0 -20px">${LIARART}</div><p class="p b c">라이어를 찾았다!</p><h1 class="d c pop" style="color:#FFC917">${me?'마지막 기회!':nme(g.liar)+'의 마지막 기회'}</h1><p class="p b c">${me?'단어가 뭐였을까요? 크게 한 번만 말하세요. 맞히면 역전승!':s.w?`단어는 "${esc(s.w)}". 라이어가 말할 때까지 알려주지 마세요!`:'라이어가 단어를 말하고 있어요'}</p>${!me&&s.w?`<div class="two">${btn('틀렸다','lguess','o','')}${btn('맞혔다','lguess','w','1')}</div>`:''}`)}
+ const n=g.cnt||{};return scr('bg-liar',`${t}<div class="grow art" style="margin:0 -20px">${LIARART}</div><p class="p b c">${g.acc?`제일 많이 찍힌 사람: ${nme(g.acc)}`:'표가 갈렸어요!'}</p><h1 class="d c pop" style="color:#FFC917">${g.win?'라이어를 잡았다!':g.acc===g.liar?'라이어 역전승!':'라이어 승리!'}</h1><div class="card c"><p class="p b">라이어는</p><p class="d" style="font-size:44px">${nme(g.liar)}</p><p class="p b">단어는 "${esc(g.w)}"${g.win?'<br>단어도 못 맞혔어요':g.acc===g.liar?'<br>단어를 맞혔어요!':''}</p></div><p class="p c">${g.pl.filter(u=>n[u]).sort((a,b)=>n[b]-n[a]).map(u=>`${nme(u)} ${n[u]}표`).join(', ')}</p><p class="p b c">${g.win?nme(g.liar)+' 벌칙!':'라이어 빼고 모두 벌칙!'}</p>${share_}${again()}`)},
 race(g){const t=gtop(g.ph==='run'?'<span data-t="'+g.end+'"></span>':'');
  const lanes=`<div class="track grow">${g.pl.map((u,i)=>`<div class="lane ${u===S.uid?'me':''}"><b>${nme(u)}</b><div class="h" data-h="${u}">${HORSE(HC[i%9])}</div></div>`).join('')}</div>`;
  if(g.ph==='set'){const d=(g.dn||{})[S.uid];return scr('bg-race',`${t}<h1 class="d c">폰 꽉 잡으세요!</h1>${lanes}<div class="card"><p class="p">박자 맞춰 <b>살살, 일정하게</b> 흔들기. 너무 빠르면 넘어져요. 옆 사람과 떨어져 서세요.</p></div>${d?`<p class="p b c">${waitN(g)}</p>${host()?btn('그만 기다리고 출발','racego','w'):''}`:btn('준비 됐어요','rready')}`)}
@@ -296,7 +297,7 @@ function tickUI(){const g=g_(),n=S.uid?NET.now():0;
 /* ===== 결과 카드 ===== */
 async function card(){const g=g_();if(!g)return;let a='',b='',s='';
  if(g.k==='vote'){a=g.q;b=(g.top||[]).map(nm).join(', ');s=g.cnt[g.top[0]]+'표로 당첨'}
- if(g.k==='liar'){a=g.win?'라이어를 잡았다!':'라이어 승리!';b=nm(g.liar);s='이 라이어였어요'}
+ if(g.k==='liar'){a=g.win?'라이어를 잡았다!':g.acc===g.liar?'라이어 역전승!':'라이어 승리!';b=nm(g.liar);s='이 라이어였어요'}
  if(g.k==='race'){a='흔들기경마 꼴찌';b=nm(g.rk[g.rk.length-1]);s='1등은 '+nm(g.rk[0])}
  if(g.k==='bomb'){a='주제: '+g.tp;b=nm(g.lose);s='손에서 펑!'}
  if(g.k==='deb'){a=g.tp.t;b=(g.win==='A'?'찬성':'반대')+' 승!';s='엠씨 '+nm(g.mc)+'의 판결'}
@@ -325,7 +326,7 @@ const A={
  pick(u){S.l.pick=u;draw_()},cast,tally(){const g=g_();if(host())tally(g).catch(fail)},
  nextq(){const g=g_();if(host())put({ph:'ask',q:draw('vote'),i:g.i+1,cnt:null,top:null,who:null,dn:null})},
  flip(){S.l.show=!S.l.show;S.l.seen=true;draw_()},done(){S.l.show=false;NET.set(`${G()}/dn/${S.uid}`,true).catch(fail)},
- liargo(){put({ph:'talk',i:0,dn:null})},lnext(){const g=g_();liarNext(g)},lmore(){put({ph:'talk',i:0})},lvote(){put({ph:'vote',dn:null})},
+ liargo(){put({ph:'talk',i:0,dn:null})},lnext(){const g=g_();liarNext(g)},lmore(){put({ph:'talk',i:0})},lvote(){put({ph:'vote',dn:null})},lguess(v){const g=g_(),w=(S.sec||{}).w;if(g&&g.ph==='guess'&&w&&g.liar!==S.uid)put({ph:'res',win:!v,w})},
  async rready(){await startMotion();NET.set(`${G()}/dn/${S.uid}`,true).catch(fail)},racego(){const n=NET.now();put({ph:'run',st:n+4000,end:n+34000,dn:null,pos:null,fin:null})},tap:shake,
  btopic(){put({tp:draw('bomb')})},
  async light(){const g=g_();if(!host()||S.busy)return;S.busy=true;try{const at=NET.now()+40000+Math.floor(Math.random()*40000);S.h={at};await NET.set(`secrets/${S.code}/_h`,{at});await put({ph:'play',h:rnd(act(g)),pv:null,np:null})}catch(e){fail(e)}S.busy=false},
