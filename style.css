@@ -1,6 +1,6 @@
 :root{--ink:#1A1A1A;--y:#FFC917;--t:#FF4B2E}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ink);overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--y);overscroll-behavior:none}
 body{font-family:'IBM Plex Sans KR','Apple SD Gothic Neo',sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 .d{font-family:'Black Han Sans','Apple SD Gothic Neo',sans-serif;font-weight:400}
@@ -62,3 +62,15 @@ ol{margin:0;padding:12px 14px 12px 36px;border-radius:16px;background:#FFF0B8;fo
 @media (prefers-reduced-motion:reduce){.shk svg,.pop{animation:none}}
 .bg-liar .btn:not(.w):not(.o),.bg-deb .btn:not(.w):not(.o){background:var(--y);color:var(--ink)}
 .top button,.top>:last-child{white-space:nowrap}@media (max-width:359px){.top{font-size:14px}.brand{font-size:19px}}
+
+/* 첫 화면 게임 목록 */
+.s.rooms{overflow:visible;padding-bottom:0}
+.games{display:flex;flex-direction:column;gap:9px}
+.gm{word-break:keep-all;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 14px;border:4px solid var(--ink);border-radius:16px;text-align:left;font-size:14.5px;font-weight:700;line-height:1.35}
+.gm .d{display:block;font-size:23px;line-height:1.2;font-weight:400}.gm .m{flex:none;text-align:right;font-size:13.5px}
+.gm.bg-race{background:#8FD8F5}
+.cta{position:sticky!important;bottom:0;z-index:2;margin:0 -20px;padding:10px 20px max(18px,env(safe-area-inset-bottom));background:var(--y)}
+.s{padding-top:max(22px,env(safe-area-inset-top))}
+/* 폰 위아래 여백 색을 화면 색에 맞춰요 */
+html:has(.s.bg-deb),html:has(.s.bg-deb) body{background:#7F100B}html:has(.s.bg-liar),html:has(.s.bg-liar) body{background:#1B2A4A}html:has(.s.bg-vote),html:has(.s.bg-vote) body{background:#FF8FB1}html:has(.s.bg-bomb),html:has(.s.bg-bomb) body{background:#FF8A1F}html:has(.s.bg-race),html:has(.s.bg-race) body{background:#8FD8F5}
+@media (min-width:481px){html,body,html:has(.s) body,html:has(.s){background:var(--ink)!important}}
