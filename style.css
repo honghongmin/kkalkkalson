@@ -74,3 +74,7 @@ ol{margin:0;padding:12px 14px 12px 36px;border-radius:16px;background:#FFF0B8;fo
 /* 폰 위아래 여백 색을 화면 색에 맞춰요 */
 html:has(.s.bg-deb),html:has(.s.bg-deb) body{background:#7F100B}html:has(.s.bg-liar),html:has(.s.bg-liar) body{background:#1B2A4A}html:has(.s.bg-vote),html:has(.s.bg-vote) body{background:#FF8FB1}html:has(.s.bg-bomb),html:has(.s.bg-bomb) body{background:#FF8A1F}html:has(.s.bg-race),html:has(.s.bg-race) body{background:#8FD8F5}
 @media (min-width:481px){html,body,html:has(.s) body,html:has(.s){background:var(--ink)!important}}
+/* 방 화면 게임 칸 */
+.tile{word-break:keep-all}.tile .m{margin-bottom:auto;font-size:13.5px}.tiles{min-height:400px}
+.s>.tiles.grow{flex:1 0 auto;grid-template-rows:none;grid-auto-rows:minmax(min-content,1fr);min-height:0}
+@media (max-height:700px){.s>.tiles.grow{grid-auto-rows:auto;gap:9px}.tile{padding:7px 12px}.tile .m{margin-bottom:4px}.tile.deb .d{font-size:30px}}
