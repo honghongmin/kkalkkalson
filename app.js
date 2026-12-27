@@ -15,7 +15,7 @@ const GAMES={
 deb:{n:'아무말대잔치',o:'엠씨를 꼬시는 토론. 진 편이 벌칙!',m:['3명부터','10~12분'],s:'엠씨를 꼬시는 토론. 진 편이 벌칙!',d:'엠씨를 꼬시면 이기는 토론, 10~12분',min:3,p:'엠씨 포함 5명부터 제맛 (최소 3명)',h:['랜덤으로 뽑힌 엠씨가 주제 3장 중 1장을 골라 읽어요.','찬성, 반대 자리를 선착순으로 차지해요. 늦으면 남은 편!','6분 동안 자유토론. 엠씨는 입틀막과 너 말해봐를 2번씩 써요.','한 명당 30초씩 마지막 발언을 해요.','엠씨 혼자 승자를 정하고, 진 편이 벌칙을 받아요.']},
 vote:{n:'지목투표',o:'질문에 제일 잘 맞을 것 같은 사람 찍기!',m:['3명부터','1분'],s:'질문에 제일 잘 맞을 것 같은 사람 찍기!',d:'질문에 제일 잘 맞을 것 같은 사람 찍기, 1분',min:3,p:'4명부터 제맛 (최소 3명)',h:['익명으로 할지 공개로 할지 정해요.','질문에 제일 잘 맞을 것 같은 사람을 한 명 찍어요.','익명은 몇 표인지만, 공개는 누가 찍었는지도 나와요.','제일 많이 찍힌 사람이 벌칙을 받아요.']},
 liar:{n:'라이어게임',o:'단어 모르는 라이어 찾기. 못 찾으면 라이어 승리!',m:['3명부터','5분'],s:'라이어 찾기. 못 찾으면 라이어 승리!',d:'거짓말쟁이 잡기, 5분',min:3,p:'4명부터 제맛 (최소 3명)',h:['주제는 모두에게 보여요. 단어는 나만 몰래 봐요.','라이어 한 명은 단어를 모르고 주제만 알아요.','돌아가며 단어를 한마디씩 설명해요. 너무 뻔하면 라이어가 눈치채요.','수상한 사람을 투표해요. 라이어를 못 찾으면 라이어 승리!','라이어를 찾아도 끝이 아니에요. 라이어가 마지막에 단어를 맞히면 라이어 승리!','진 쪽이 벌칙을 받아요.']},
-race:{n:'흔들기경마',o:'폰을 흔들어 말을 달려요. 꼴찌가 벌칙!',m:['2명부터','30초'],s:'폰 흔들어 달리기. 꼴찌가 벌칙!',d:'폰 흔들어 달리기, 30초',min:2,p:'2명부터',h:['폰을 꽉 잡고 옆 사람과 떨어져 서요.','박자에 맞춰 흔들면 내 말이 달려요.','너무 빨리 흔들면 말이 넘어져요. 세게 말고 일정하게!','꼴찌로 들어온 사람이 벌칙을 받아요.']},
+race:{n:'흔들기경마',o:'빨리 흔들수록 빨리 달려요. 꼴찌가 벌칙!',m:['2명부터','30초'],s:'빨리 흔들수록 빨라요. 꼴찌가 벌칙!',d:'폰 흔들어 달리기, 30초',min:2,p:'2명부터',h:['폰을 꽉 잡고 옆 사람과 떨어져 서요.','빨리 흔들수록 내 말이 빨리 달려요.','30초 안에 먼저 들어오면 1등! 시간이 끝나면 더 멀리 간 순서예요.','꼴찌로 들어온 사람이 벌칙을 받아요.']},
 bomb:{n:'폭탄돌리기',o:'단어 말하고 넘기기. 터지면 벌칙!',m:['2명부터','1분'],s:'단어 말하고 넘기기. 터지면 벌칙!',d:'단어 말하고 넘기기, 40~80초',min:2,p:'3명부터 제맛 (최소 2명)',h:['주제가 나오면 맞는 단어를 하나 말해요.','말했으면 바로 다음 사람에게 넘겨요.','이미 나온 단어면 친구들이 무효를 눌러요. 폭탄이 되돌아와요!','폭탄은 언제 터질지 몰라요. 들고 있던 사람이 벌칙!']}
 };
 
@@ -195,17 +195,17 @@ function onG(a,b){
 }
 
 /* ===== 흔들기 ===== */
-const M={on:false,last:0,pos:0,sent:0,fast:0,down:0,st:0,b:0,lp:9.8};
-function shake(){const g=g_();if(!g||g.k!=='race'||g.ph!=='run'||!inG(g))return;const n=NET.now();if(n<g.st||n>g.end||M.pos>=100||n<M.down)return;
- const dt=n-M.last;M.last=n;let z;
- if(dt<185){z=2;if(++M.fast>=4){M.fast=0;M.down=n+1500;M.z=3;buzz(300);beep(160,300,'sawtooth');return}}
- else{M.fast=Math.max(0,M.fast-1);z=dt<=560?1:0;const o=g.pos||{},ps=act(g).filter(u=>u!==S.uid).map(u=>o[u]||0),beh=ps.length&&Math.min(...ps)-M.pos>12;
-  M.pos=Math.min(100,M.pos+(z===1?1.7:.8)*(beh?1.4:1));if(z===1)buzz(15)}
- M.z=z;M.zt=n;
+const M={on:false,last:0,pos:0,sent:0,r:0,st:0,b:0,tb:0,lp:null,v:null};
+function shake(k=.6){const g=g_();if(!g||g.k!=='race'||g.ph!=='run'||!inG(g))return;const n=NET.now();if(n<g.st||n>g.end||M.pos>=100)return;
+ // 한 번 흔들 때마다 같은 거리만큼 가요. 그래서 빨리 흔들수록 빨라요
+ const dt=Math.max(60,n-M.last);M.last=n;M.r=dt>900?1:M.r*.7+300/dt;M.pos=Math.min(100,M.pos+k);
+ M.z=M.r<3.5?0:M.r<6.5?1:2;M.zt=n;
  if(M.pos>=100&&!M.f){M.f=true;NET.upd(G(),{['pos/'+S.uid]:100,['fin/'+S.uid]:NET.TS}).catch(fail);beep(1046,400)}}
-function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;M.real=true;const m=Math.hypot(a.x,a.y,a.z);M.lp=M.lp*.9+m*.1;const d=m-M.lp,t=performance.now();
- if(d>5&&!M.hi&&t-M.b>110){M.hi=true;M.b=t;shake()}else if(d<1.5)M.hi=false}
-async function startMotion(){Object.assign(M,{pos:0,sent:0,fast:0,down:0,last:0,f:false,z:0});
+function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;M.real=true;const c=[a.x,a.y,a.z],t=performance.now();
+ // 중력을 빼고, 움직이는 방향이 반대로 바뀔 때마다 한 번으로 세요
+ M.lp=M.lp?M.lp.map((x,i)=>x*.95+c[i]*.05):c;const v=c.map((x,i)=>x-M.lp[i]);if(Math.hypot(...v)<4)return;
+ if((!M.v||v[0]*M.v[0]+v[1]*M.v[1]+v[2]*M.v[2]<0)&&t-M.b>45){M.v=v;M.b=t;shake()}}
+async function startMotion(){Object.assign(M,{pos:0,sent:0,r:0,last:0,f:false,z:0,lp:null,v:null});
  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted')toast('센서를 못 써요. 화면을 두드려서 달리세요')}}catch{}
  if(!M.on){window.addEventListener('devicemotion',onMotion);M.on=true}}
 function stopMotion(){if(M.on){window.removeEventListener('devicemotion',onMotion);M.on=false}}
@@ -239,8 +239,8 @@ liar(g){const s=S.sec||{},t=gtop('라이어 1명'),cat=`<div class="c"><h1 class
  const n=g.cnt||{};return scr('bg-liar',`${t}<div class="grow art" style="margin:0 -20px">${LIARART}</div><p class="p b c">${g.acc?`제일 많이 찍힌 사람: ${nme(g.acc)}`:'표가 갈렸어요!'}</p><h1 class="d c pop" style="color:#FFC917">${g.win?'라이어를 잡았다!':g.acc===g.liar?'라이어 역전승!':'라이어 승리!'}</h1><div class="card c"><p class="p b">라이어는</p><p class="d" style="font-size:44px">${nme(g.liar)}</p><p class="p b">단어는 "${esc(g.w)}"${g.win?'<br>단어도 못 맞혔어요':g.acc===g.liar?'<br>단어를 맞혔어요!':''}</p></div><p class="p c">${g.pl.filter(u=>n[u]).sort((a,b)=>n[b]-n[a]).map(u=>`${nme(u)} ${n[u]}표`).join(', ')}</p><p class="p b c">${g.win?nme(g.liar)+' 벌칙!':'라이어 빼고 모두 벌칙!'}</p>${share_}${again()}`)},
 race(g){const t=gtop(g.ph==='run'?'<span data-t="'+g.end+'"></span>':'');
  const lanes=`<div class="track grow">${g.pl.map((u,i)=>`<div class="lane ${u===S.uid?'me':''}"><b>${nme(u)}</b><div class="h" data-h="${u}">${HORSE(HC[i%9])}</div></div>`).join('')}</div>`;
- if(g.ph==='set'){const d=(g.dn||{})[S.uid];return scr('bg-race',`${t}<h1 class="d c">폰 꽉 잡으세요!</h1>${lanes}<div class="card"><p class="p">박자 맞춰 <b>살살, 일정하게</b> 흔들기. 너무 빠르면 넘어져요. 옆 사람과 떨어져 서세요.</p></div>${d?`<p class="p b c">${waitN(g)}</p>${host()?btn('그만 기다리고 출발','racego','w'):''}`:btn('준비 됐어요','rready')}`)}
- if(g.ph==='run')return scr('bg-race',`${t}<h1 class="d c" id="rmsg" style="font-size:54px">준비</h1>${lanes}<div class="card" style="padding:12px"><div class="meter" id="meter"><span>너무 느려</span><span>쭉쭉 달려</span><span>넘어져!</span></div></div><button type="button" class="btn sm w" data-a="tap">안 흔들어지면 여기를 박자 맞춰 톡톡</button>`);
+ if(g.ph==='set'){const d=(g.dn||{})[S.uid];return scr('bg-race',`${t}<h1 class="d c">폰 꽉 잡으세요!</h1>${lanes}<div class="card"><p class="p"><b>빨리 흔들수록 빨리 달려요!</b> 폰이 날아가지 않게 꽉 잡고, 옆 사람과 떨어져 서세요.</p></div>${d?`<p class="p b c">${waitN(g)}</p>${host()?btn('그만 기다리고 출발','racego','w'):''}`:btn('준비 됐어요','rready')}`)}
+ if(g.ph==='run')return scr('bg-race',`${t}<h1 class="d c" id="rmsg" style="font-size:54px">준비</h1>${lanes}<div class="card" style="padding:12px"><div class="meter" id="meter"><span>느려!</span><span>달린다!</span><span>엄청 빨라!</span></div></div><button type="button" class="btn sm w" data-a="tap">흔들어도 안 가면 여기를 빨리 두드리세요</button>`);
  const last=g.rk[g.rk.length-1];return scr('bg-race',`${t}<h1 class="d c pop">1등 ${nme(g.rk[0])}!</h1><div class="grow bar">${g.rk.map((u,i)=>`<div class="${i===0?'top1':''}"><span class="row"><span>${i+1}등 ${nme(u)}</span><span>${(g.fin||{})[u]?'완주':Math.round((g.pos||{})[u]||0)+'%'}</span></span></div>`).join('')}</div><p class="p b c" style="font-size:20px">꼴찌 ${nme(last)} 벌칙!</p>${share_}${again()}`)},
 bomb(g){const t=gtop('시간은 랜덤'),tp=`<div class="c"><p class="p b">이번 주제</p><h1 class="d">${esc(g.tp)}</h1></div>`;
  if(g.ph==='ready')return scr('bg-bomb',`${t}${tp}<div class="grow art">${BOMBART}</div><p class="p b c">맞는 단어를 하나 말하고 넘기세요. 이미 나온 단어는 무효!</p>${host()?btn('다른 주제','btopic','w sm')+btn('불 붙이기','light'):'<p class="p b c wait">방장이 곧 불을 붙여요</p>'}`);
@@ -289,8 +289,8 @@ function tickUI(){const g=g_(),n=S.uid?NET.now():0;
  if(g.k==='deb'&&g.ph==='res'&&S.l.rev&&Date.now()>=S.l.rev){S.l.rev=0;draw_()}
  if(g.k==='race'&&(g.ph==='run'||g.ph==='set')){
   document.querySelectorAll('[data-h]').forEach(e=>{const u=e.dataset.h,p=g.ph==='set'?0:u===S.uid?M.pos:(g.pos||{})[u]||0;e.style.left=`calc(70px + (100% - 150px) * ${p/100})`});
-  const m=$('#rmsg');if(m&&g.ph==='run'){const l=g.st-n,t=l>0?(l>3000?'준비':String(Math.ceil(l/1000))):n>g.end?'끝!':M.f?'완주!':n<M.down?'넘어졌다!':'흔들어!';if(m.textContent!==t){m.textContent=t;if(l>-300)beep(l>0?440:880,150)}
-   const z=n<M.down?2:n-(M.zt||0)>900?0:M.z;document.querySelectorAll('#meter span').forEach((e,i)=>e.className=i===z?'on'+(i===2?' bad':''):'')}
+  const m=$('#rmsg');if(m&&g.ph==='run'){const l=g.st-n,t=l>0?(l>3000?'준비':String(Math.ceil(l/1000))):n>g.end?'끝!':M.f?'완주!':'흔들어!';if(m.textContent!==t){m.textContent=t;if(l>-300)beep(l>0?440:880,150)}
+   const z=n-(M.zt||0)>700?0:M.z;document.querySelectorAll('#meter span').forEach((e,i)=>e.className=i===z?'on':'')}
   if(g.ph==='run'&&inG(g)&&!M.f&&M.pos-M.sent>=1&&n-(M.ts||0)>300){M.ts=n;M.sent=M.pos;NET.set(`${G()}/pos/${S.uid}`,Math.round(M.pos*10)/10).catch(()=>{})}}
 }
 
@@ -327,7 +327,7 @@ const A={
  nextq(){const g=g_();if(host())put({ph:'ask',q:draw('vote'),i:g.i+1,cnt:null,top:null,who:null,dn:null})},
  flip(){S.l.show=!S.l.show;S.l.seen=true;draw_()},done(){S.l.show=false;NET.set(`${G()}/dn/${S.uid}`,true).catch(fail)},
  liargo(){put({ph:'talk',i:0,dn:null})},lnext(){const g=g_();liarNext(g)},lmore(){put({ph:'talk',i:0})},lvote(){put({ph:'vote',dn:null})},lguess(v){const g=g_(),w=(S.sec||{}).w;if(g&&g.ph==='guess'&&w&&g.liar!==S.uid)put({ph:'res',win:!v,w})},
- async rready(){await startMotion();NET.set(`${G()}/dn/${S.uid}`,true).catch(fail)},racego(){const n=NET.now();put({ph:'run',st:n+4000,end:n+34000,dn:null,pos:null,fin:null})},tap:shake,
+ async rready(){await startMotion();NET.set(`${G()}/dn/${S.uid}`,true).catch(fail)},racego(){const n=NET.now();put({ph:'run',st:n+4000,end:n+34000,dn:null,pos:null,fin:null})},tap(){const t=performance.now();if(t-M.tb>95){M.tb=t;shake(.45)}},
  btopic(){put({tp:draw('bomb')})},
  async light(){const g=g_();if(!host()||S.busy)return;S.busy=true;try{const at=NET.now()+40000+Math.floor(Math.random()*40000);S.h={at};await NET.set(`secrets/${S.code}/_h`,{at});await put({ph:'play',h:rnd(act(g)),pv:null,np:null})}catch(e){fail(e)}S.busy=false},
  pass(){const g=g_();if(g.ph==='play'&&g.h===S.uid)put({h:nextOf(g,S.uid),pv:S.uid,np:null})},
