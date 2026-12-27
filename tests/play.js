@@ -1,0 +1,22 @@
+const {chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
+const fs=require('fs'),http=require('http'),path=require('path');const root=path.join(__dirname,'..');
+const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html'));if(q.url.startsWith('/net.js'))return r.end(fs.readFileSync(__dirname+'/mock-net.js'));try{r.setHeader('content-type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png'}[path.extname(f)]||'');r.end(fs.readFileSync(f))}catch{r.statusCode=404;r.end()}}).listen(8123);
+let T={};const at=(p,mk)=>{const k=p.split('/');let o=T;for(let i=0;i<k.length-1;i++){if(o[k[i]]==null||typeof o[k[i]]!=='object'){if(!mk)return[null];o[k[i]]={}}o=o[k[i]]}return[o,k[k.length-1]]};
+const SPD=+process.env.SPD||1;const clean=v=>{if(v&&v['.sv'])return Date.now()*SPD;if(v&&typeof v==='object'){const o=Array.isArray(v)?[]:{};for(const k in v){const c=clean(v[k]);if(c!==null&&c!==undefined)o[k]=c}return Object.keys(o).length?o:null}return v===undefined?null:v};
+const get=p=>{const[o,k]=at(p);return o&&o[k]!==undefined?o[k]:null};const set=(p,v)=>{v=clean(v);const[o,k]=at(p,true);if(v===null)delete o[k];else o[k]=v};
+const pages=[],errs=[];const poke=async p=>{for(const x of pages)if(!x.dead)x.pg.evaluate(p=>window.__poke&&__poke(p),p).catch(()=>{})};
+const D=x=>(x.disc=x.disc||{});
+async function mk(name,url=''){const b=mk.b,cx=await b.newContext({viewport:{width:390,height:name==='태호'?667:844},locale:'ko-KR'});const pg=await cx.newPage(),x={pg,name,uid:'u_'+name+'_'+pages.length};pages.push(x);
+ pg.on('pageerror',e=>errs.push(name+': '+e.message));
+ await pg.route(/fonts\.g/,r=>r.abort());
+ await pg.addInitScript(s=>{window.__spd=s},SPD);
+ await pg.exposeFunction('__op',async(o,p,v,old)=>{if(o==='uid')return x.uid;if(o==='get')return get(p);if(o==='set'){set(p,v);poke(p)}if(o==='upd'){for(const k in v){set(p+'/'+k,v[k])}poke(p)}if(o==='cas'){if(JSON.stringify(get(p))!==old)return false;set(p,v);poke(p);return true}if(o==='disc')D(x)[p]=v;if(o==='undisc')delete D(x)[p]});
+ await pg.goto('http://localhost:8123/'+url);await pg.fill('#nick',name);await pg.click('[data-f=nick] button');return x}
+const drop=async x=>{x.dead=true;await x.pg.context().close();for(const p in D(x)){set(p,D(x)[p]);await poke(p)}};
+const w=ms=>new Promise(r=>setTimeout(r,ms));
+const tap=async(x,a,v)=>x.pg.click(`[data-a="${a}"]${v!==undefined?`[data-v="${v}"]`:''}`,{timeout:6000});
+const has=(x,a)=>x.pg.locator(`[data-a="${a}"]:not([disabled])`).count();
+const txt=x=>x.pg.evaluate(()=>document.body.innerText);
+const until=async(f,m,t=15000)=>{const e=Date.now()+t;while(Date.now()<e){if(await f())return;await w(80)}throw Error('시간초과 '+m)};
+const shot=(x,n)=>x.pg.screenshot({path:`/tmp/shots/${n}.png`});
+module.exports={mk,drop,w,tap,has,txt,until,shot,get,set,pages,errs,poke,chromium,srv,T:()=>T};
