@@ -61,3 +61,4 @@ ol{margin:0;padding:12px 14px 12px 36px;border-radius:16px;background:#FFF0B8;fo
 @media (max-height:700px){.s{gap:9px}.tiles{min-height:270px}.btn.big{min-height:76px}.q{min-height:88px;font-size:25px}h1{font-size:36px}.names button{min-height:52px}.clock{font-size:52px}}
 @media (prefers-reduced-motion:reduce){.shk svg,.pop{animation:none}}
 .bg-liar .btn:not(.w):not(.o),.bg-deb .btn:not(.w):not(.o){background:var(--y);color:var(--ink)}
+.top button,.top>:last-child{white-space:nowrap}@media (max-width:359px){.top{font-size:14px}.brand{font-size:19px}}
