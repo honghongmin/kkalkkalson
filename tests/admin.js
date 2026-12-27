@@ -1,0 +1,14 @@
+const K=require('./play.js');const{mk,w,tap,has,txt,until,shot,get,errs,pages,chromium,srv}=K;require('fs').mkdirSync('/tmp/shots',{recursive:true});
+(async()=>{mk.b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const ok=m=>console.log('OK',m);
+const a=await mk('민수');await until(()=>has(a,'mk'),'rooms');await tap(a,'mk');await a.pg.click('[data-f=mk] .btn.d');await until(()=>has(a,'invite'),'lobby');const code=Object.keys(K.T().rooms)[0];for(const n of['지은','태호'])await mk(n,'#r='+code);await w(500);
+await tap(a,'game','vote');await tap(a,'go');await until(()=>get('rooms/'+code+'/g'),'vote');await w(200);
+const cx=await mk.b.newContext({viewport:{width:390,height:844},acceptDownloads:true}),pg=await cx.newPage(),x={pg,name:'관리자',uid:'adm'};pages.push(x);pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());await pg.route(/fonts\.g/,r=>r.abort());
+await pg.exposeFunction('__op',async(o,p,v)=>{if(o==='get')return get(p);K.set(p,v);K.poke(p)});await pg.goto('http://localhost:8123/admin/index.html');await tap(x,'login');await until(async()=>(await txt(x)).includes('열린 방'),'들어감');await w(300);await shot(x,'ad_now');const d=Object.values(get('stats'))[0];if(d.room!==1||d.vote!==1)throw Error('통계 '+JSON.stringify(d));ok('현황 '+JSON.stringify(d));
+await tap(x,'tab','topic');await pg.fill('#nc','연애');await pg.fill('#nt','새 주제 하나는 된다\n새 주제 둘은 된다\n기념일은 안 챙겨도 된다');await tap(x,'add');await until(()=>get('topics/deb/add')&&Object.keys(get('topics/deb/add')).length===2,'추가');
+await pg.fill('#q','기념일');await tap(x,'hide');await until(()=>get('topics/deb/off'),'숨김');await pg.fill('#q','커플티');await tap(x,'edit');await pg.fill('#et','커플 신발은 신어줘야 한다');await tap(x,'esave');await until(()=>Object.keys(get('topics/deb/add')).length===3,'고침');await pg.fill('#q','');await w(300);await shot(x,'ad_topic');ok('추가, 숨기기, 고치기');
+await tap(x,'k','bomb');await pg.fill('#nt','너무너무너무너무너무 긴 주제라서 안 돼요');await tap(x,'add');if(get('topics/bomb'))throw Error('긴 주제');
+await tap(x,'tab','notice');await pg.fill('#no','새 주제가 들어왔어요!');await tap(x,'nsave');await until(()=>get('notice'),'공지');
+const z=await mk('구경');await until(async()=>(await txt(z)).includes('새 주제가 들어왔어요'),'공지 보임');const T=await z.pg.evaluate(()=>({n:TP.deb.length,a:TP.deb.some(x=>x[1]==='커플 신발은 신어줘야 한다'),b:TP.deb.some(x=>x[1]==='기념일은 안 챙겨도 된다'),c:draw('deb',3).length}));if(T.n!==121||!T.a||T.b)throw Error(JSON.stringify(T));ok('게임에 반영 '+JSON.stringify(T));
+await tap(x,'tab','room');await w(200);await shot(x,'ad_room');await tap(x,'kill',code);await until(()=>has(a,'mk'),'방 닫힘');if(get('rooms/'+code))throw Error('방 남음');ok('방 닫기');
+await pg.setViewportSize({width:1200,height:800});await tap(x,'tab','topic');await w(200);await shot(x,'ad_wide');
+console.log('화면 오류:',errs);await mk.b.close();srv.close()})().catch(e=>{console.log('실패',e.message.slice(0,400),errs);process.exit(1)});

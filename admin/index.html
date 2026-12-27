@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>깔깔슨 관리자</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<style>
+:root{--ink:#1A1A1A;--y:#FFC917}*{box-sizing:border-box}
+body{margin:0;background:#F4F4F1;color:var(--ink);font:500 16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:2;background:var(--y);padding:max(10px,env(safe-area-inset-top)) 16px 0;border-bottom:3px solid var(--ink)}
+.w{max-width:860px;margin:0 auto}.r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font:400 26px/1.2 'Black Han Sans',sans-serif}h2{font-size:19px;margin:22px 0 10px}
+nav{display:flex;gap:4px;margin-top:8px}nav button{flex:1;min-height:44px;border:0;background:none;font-weight:700;border-radius:10px 10px 0 0}nav .on{background:var(--ink);color:#fff}
+main{padding:14px 16px 60px}
+.b{min-height:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;white-space:nowrap}.b.k{background:var(--ink);color:#fff}.b:disabled{opacity:.4}
+.c{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.g b{display:block;font:400 34px/1.1 'Black Han Sans',sans-serif}
+.i{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff}textarea.i{min-height:96px;resize:vertical}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs .on{background:var(--y)}
+ul{list-style:none;margin:10px 0;padding:0;background:#fff;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+li{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-top:1px solid #D9D9D3}li:first-child{border:0}li span{flex:1;min-width:0;word-break:keep-all}li small{color:#5C5C57;margin-right:6px}
+li.off span{color:#6B6B66;text-decoration:line-through}li .b{padding:4px 10px;font-size:15px}
+.new{background:var(--y);border-radius:6px;padding:0 6px;font-size:13px;font-weight:700;margin-left:6px}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;border-bottom:1px solid #D9D9D3;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}.ov{overflow-x:auto}
+.m{padding:40px 0;text-align:center}label{font-weight:700;display:block;margin:10px 0 4px}
+#t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}#t.on{opacity:1}
+:focus-visible{outline:3px solid #1667D9;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="t" role="status"></div>
+<script src="../topics.js?v=4"></script><script src="../config.js?v=4"></script><script src="net.js?v=4"></script><script src="admin.js?v=4"></script>
+</body>
+</html>
