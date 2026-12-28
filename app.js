@@ -32,6 +32,10 @@ function draw(k,n=1){ // 한 바퀴 돌 때까지 같은 주제가 안 나와요
  const T=TP[k],sg=T.length+TID(T.join());let d=store.get('deck_'+k);if(store.get('sig_'+k)!==sg){d=null;store.set('sig_'+k,sg)}const out=[];
  while(out.length<n){if(!d||!d.length||d.some(i=>i>=T.length))d=shuf(T.map((_,i)=>i));out.push(T[d.pop()])}
  store.set('deck_'+k,d);return n===1?out[0]:out}
+function draw3(){ // 엠씨 카드 3장: 연애가 꼭 한 장은 들어가요
+ let c=draw('deb',3);const T=TP.deb,L=T.map((x,i)=>i).filter(i=>T[i][0]==='연애');if(!L.length||c.some(x=>x[0]==='연애'))return shuf(c);
+ const d=store.get('deck_deb')||[];let j=d.findIndex(i=>L.includes(i));const out=T.indexOf(c[2]);
+ c[2]=T[j<0?rnd(L):d[j]];if(j>=0)d[j]=out;else d.push(out);store.set('deck_deb',shuf(d));return shuf(c)}
 let AC;function beep(f=660,ms=120,t='square',v=.12){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+ms/1000);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+ms/1000)}catch{}}
 const bell=()=>[0,350,700].forEach(d=>setTimeout(()=>beep(880,500,'sine',.3),d));
 const boomS=()=>{beep(90,900,'sawtooth',.35);beep(55,1100,'square',.3);buzz([400,80,400])};
@@ -251,7 +255,7 @@ deb(g){const me=S.uid,mc=g.mc===me,t=gtop(g.ph==='mc'?'':'엠씨 '+nme(g.mc)),c=
  const sides=`<div class="two">${['A','B'].map(x=>`<div class="card c" style="padding:10px"><p class="d" style="font-size:28px">${x==='A'?'찬성':'반대'}</p><p class="p b">${debs(g).filter(u=>s[u]===x).map(nme).join('<br>')||'-'}</p></div>`).join('')}</div>`;
  if(g.ph==='mc')return scr('bg-deb',`${t}<div class="grow"></div><p class="p b c">오늘의 엠씨는</p><h1 class="d c" id="roul" style="font-size:64px">두구두구</h1><div class="art" style="height:200px">${FACE(180)}</div><div class="grow"></div>`);
  if(g.ph==='pick'){if(!c)return scr('bg-deb',`${t}<div class="grow art">${FACE(200)}</div><h1 class="d c">${nme(g.mc)} 엠씨가<br>주제를 고르고 있어요</h1><p class="p c b">곧 자리 뺏기! 폰을 들고 준비하세요</p><div class="grow"></div>`);
-  if(!S.l.cards)S.l.cards=draw('deb',3);
+  if(!S.l.cards)S.l.cards=draw3();
   return scr('bg-deb',`${t}<h1 class="d c">하나만 고르세요</h1><p class="p b c">엠씨만 보고 있어요</p>${S.l.cards.map((x,i)=>`<button type="button" class="card c" style="background:#FFC917;min-height:116px" data-a="dpick" data-v="${i}"><span class="b" style="font-size:15px">${esc(x[0])}</span><br><span class="d" style="font-size:26px;line-height:1.25;word-break:keep-all;text-wrap:balance;display:inline-block">${esc(x[1])}</span></button>`).join('')}<div class="grow"></div>${btn('세 장 다시 뽑기','dredraw','w')}`)}
  if(g.ph==='seat'){const f=x=>debs(g).filter(u=>s[u]===x).length,mine=s[me];
   if(!g.st)return scr('bg-deb',`${t}${tp}<div class="grow art">${FACE(190)}</div>${c?`<p class="p b c">큰 소리로 읽어주세요!</p>${btn('다 읽었어요, 자리 열기','dopen','w')}`:'<h1 class="d c">엠씨가 읽는 중</h1><p class="p b c">다 읽으면 찬성, 반대 자리가 열려요. 선착순!</p>'}`);
@@ -335,7 +339,7 @@ const A={
  pass(){const g=g_();if(g.ph==='play'&&g.h===S.uid)put({h:nextOf(g,S.uid),pv:S.uid,np:null})},
  nope(){NET.set(`${G()}/np/${S.uid}`,true).catch(fail)},
  dpick(i){const g=g_(),x=S.l.cards[i],n=act(g).filter(u=>u!==g.mc).length,m=debs(g).length,e=m%2&&Math.random()<.5;put({ph:'seat',tp:{c:x[0],t:x[1]},cA:e?Math.ceil(m/2):Math.floor(m/2),cB:e?Math.floor(m/2):Math.ceil(m/2),st:null,seat:null})},
- dredraw(){S.l.cards=draw('deb',3);draw_()},dopen(){const n=NET.now();put({st:n+3000,end:n+33000})},seat,
+ dredraw(){S.l.cards=draw3();draw_()},dopen(){const n=NET.now();put({st:n+3000,end:n+33000})},seat,
  dlast(){toLast(g_())},dnext(){lastNext(g_())},win(w){put({ph:'res',win:w})},card(){card().catch(fail)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v)});
