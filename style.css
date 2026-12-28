@@ -78,3 +78,4 @@ html:has(.s.bg-deb),html:has(.s.bg-deb) body{background:#7F100B}html:has(.s.bg-l
 .tile{word-break:keep-all}.tile .m{margin-bottom:auto;font-size:13.5px}.tiles{min-height:400px}
 .s>.tiles.grow{flex:1 0 auto;grid-template-rows:none;grid-auto-rows:minmax(min-content,1fr);min-height:0}
 @media (max-height:700px){.s>.tiles.grow{grid-auto-rows:auto;gap:9px}.tile{padding:7px 12px}.tile .m{margin-bottom:4px}.tile.deb .d{font-size:30px}}
+.cta.two .btn{font-size:21px;padding:8px 6px}
