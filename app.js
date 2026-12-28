@@ -104,7 +104,7 @@ async function join(c){
  const v=await NET.get('rooms/'+c);if(!v||!v.p)return toast('그런 방이 없어요. 코드를 확인해 주세요');
  if(v.ban&&v.ban[S.uid])return toast('들어갈 수 없는 방이에요');
  const o=Object.entries(v.p).filter(([u,x])=>u!==S.uid&&x.on);
- if(o.length>=9)return toast('방이 꽉 찼어요');
+ if(o.length>=10)return toast('방이 꽉 찼어요. 10명까지 들어올 수 있어요');
  let n=S.nick,i=2;while(o.some(([,x])=>x.nick===n))n=S.nick.slice(0,8)+i++;
  const old=v.p[S.uid];
  await NET.set(`rooms/${c}/p/${S.uid}`,{nick:n,on:true,at:old?old.at:NET.now()});enter(c)}
