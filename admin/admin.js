@@ -34,7 +34,7 @@ function draw(){const f=document.activeElement,id=f&&f.id,keep={};document.query
  $('#app').innerHTML=h;for(const k in keep){const e=$('#'+k);if(e&&!S.fresh)e.value=keep[k]}S.fresh=false;if(id&&$('#'+id)){const e=$('#'+id);e.focus({preventScroll:true});try{e.setSelectionRange(e.value.length,e.value.length)}catch{}}scrollTo(0,y)}
 const offs=[];
 function open_(){while(offs.length)offs.pop()();S.ok=null;
- offs.push(API.sub('rooms',v=>{S.rooms=v;S.ok=true;if(offs.length<2){offs.push(API.sub('topics',v=>{S.topics=v||{};draw()},()=>{}),API.sub('stats',v=>{S.stats=v||{};draw()},()=>{}),API.sub('notice',v=>{S.notice=v||'';S.fresh=S.tab==='notice';draw()},()=>{}))}draw()},()=>{S.ok=false;draw()}))}
+ offs.push(API.sub('rooms',v=>{S.rooms=v;S.ok=true;if(!S.sw){S.sw=1;const E=Object.entries(v||{}).filter(([,r])=>!on(r)&&!(r.at>Date.now()-36e5));if(E.length)API.upd(Object.assign({},...E.map(([c])=>drop(c)))).catch(()=>{})}if(offs.length<2){offs.push(API.sub('topics',v=>{S.topics=v||{};draw()},()=>{}),API.sub('stats',v=>{S.stats=v||{};draw()},()=>{}),API.sub('notice',v=>{S.notice=v||'';S.fresh=S.tab==='notice';draw()},()=>{}))}draw()},()=>{S.ok=false;draw()}))}
 const drop=c=>({['secrets/'+c]:null,['votes/'+c]:null,['list/'+c]:null,['rooms/'+c]:null});
 const A={
  login:()=>API.login().catch(e=>{console.warn(e);toast(/closed|cancelled/.test(e.code||'')?'로그인을 취소했어요':'로그인이 안 돼요. '+(e.code||''))}),out:()=>API.logout(),

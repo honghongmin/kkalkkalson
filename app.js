@@ -63,23 +63,39 @@ const fail=e=>{console.warn(e);toast('연결이 잠깐 끊겼어요. 다시 해�
 /* ===== 접속, 방 ===== */
 async function connect(){
  if(S.uid)return;S.uid=await NET.init();
- NET.conn(on=>{S.online=!!on;if(on&&S.code)present();draw_()});
+ NET.conn(on=>{if(on&&S.off){S.re=NET.now();S.arm=false}S.off=!on;S.online=!!on;if(on&&S.code)present();draw_()});
+ sweepOwn();S.ic=await freeCode().catch(()=>null);
  NET.get('topics').then(v=>{TP=mergeTopics(TOPICS,v)}).catch(()=>{});
  NET.get('notice').then(v=>{S.notice=v;draw_()}).catch(()=>{});
 }
+const newCode=()=>String(1000+Math.floor(Math.random()*9000));
+async function freeCode(){for(let i=0;i<8;i++){const c=newCode();if(!await NET.get('rooms/'+c))return c}return newCode()}
+// 예전에 내가 방장이던 방에 아무도 없으면 지워요
+async function sweepOwn(){try{const c=store.get('last');if(!c||c===S.want||c===S.code)return;const v=await NET.get('rooms/'+c);if(v&&v.host===S.uid&&c!==S.code&&!Object.values(v.p||{}).some(x=>x.on)){await NET.del('list/'+c);await NET.del('votes/'+c);await NET.del('secrets/'+c);await NET.del('rooms/'+c)}store.set('last',null)}catch(e){console.warn(e)}}
+// 혼자 남은 방은 내 연결이 끊기면 서버가 바로 지워요. 돌아오면 같은 코드로 다시 열려요
+async function armTick(){const c=S.code,r=S.room;if(!c||!r||!S.online||S.ab)return;const solo=host()&&!r.g&&live().length===1&&isOn(S.uid);const late=host()&&live().length>1&&Date.now()-(S.at||0)>1500&&live().some(u=>u!==S.uid&&P()[u].at>r.at); // 새로 온 사람이 있으면 방 시각을 새로 찍어요
+ if(solo===!!S.arm&&!late)return;S.ab=true;S.at=Date.now();
+ try{if(solo&&!S.arm){S.arm=true;await NET.disc('rooms/'+c,null)}
+  else{if(S.arm){S.arm=false;await NET.undisc('rooms/'+c);await NET.disc(`rooms/${c}/p/${S.uid}/on`,false)}if(host())await NET.upd('rooms/'+c,{at:NET.TS})}}catch(e){console.warn(e)}finally{S.ab=false}}
+const seatMe=(c,n)=>NET.set(`rooms/${c}/p/${S.uid}`,{nick:n,on:true,at:NET.now()});
+const make=(c,name,pub,n=S.nick)=>NET.set('rooms/'+c,{host:S.uid,name,pub:!!pub,at:NET.TS,p:{[S.uid]:{nick:n,on:true,at:NET.now()}}});
+async function revive(){const c=S.code,r=S.room||{},n=((r.p||{})[S.uid]||{}).nick||S.nick;if(!c||S.rv)return;S.rv=true;
+ try{const v=await NET.get('rooms/'+c);if(S.code!==c)return;if(v&&v.ban&&v.ban[S.uid]){exit();return}
+  if(v&&v.p){if(!v.p[S.uid])await seatMe(c,n)}else await make(c,r.name||'친구 모임 방',r.pub,n).then(()=>{S.jt=0},()=>seatMe(c,n));
+  S.arm=false;S.lk='';await NET.disc(`rooms/${c}/p/${S.uid}/on`,false)}catch(e){console.warn(e)}finally{S.rv=false}}
 async function present(){ // 다시 연결되면 자리 되찾기
  const c=S.code;if(!c)return;
- try{const me=await NET.get(`rooms/${c}/p/${S.uid}`);if(!me||S.code!==c)return;
+ try{const me=await NET.get(`rooms/${c}/p/${S.uid}`);if(S.code!==c)return;if(!me)return revive();
   await NET.disc(`rooms/${c}/p/${S.uid}/on`,false);await NET.set(`rooms/${c}/p/${S.uid}/on`,true);S.lk=''}catch(e){console.warn(e)}
 }
 const offs=[];
 function watchRooms(on){if(S.lo){S.lo();S.lo=null}if(on)S.lo=NET.sub('list',v=>{S.list=v||{};draw_()},fail)}
 function enter(code){
- watchRooms(false);S.code=code;S.scr='room';S.room=null;S.sec=null;S.l={};S.lk='';S.h=null;history.replaceState(null,'','#r='+code);
+ watchRooms(false);S.code=code;S.scr='room';S.room=null;S.sec=null;S.l={};S.lk='';S.h=null;S.arm=false;store.set('last',code);history.replaceState(null,'','#r='+code);
  let seen=false;
  offs.push(NET.sub(`rooms/${code}`,v=>{
   if(S.code!==code)return;
-  if(!v||!v.p||!v.p[S.uid]){if(seen||v===null){const m=v&&v.ban&&v.ban[S.uid]?'방장이 내보냈어요':'방이 없어졌어요';exit();toast(m)}return}
+  if(!v||!v.p||!v.p[S.uid]){if(seen||v===null){const bn=v&&v.ban&&v.ban[S.uid];if(!bn&&seen&&S.room&&(v||NET.now()-(S.re||0)<9e4||(S.jt&&S.room.at<S.jt)))return void revive();exit();toast(bn?'방장이 내보냈어요':'방이 없어졌어요')}return}
   seen=true;const pg=S.room&&S.room.g;S.room=v;onG(pg,v.g);draw_();
  },e=>{exit();fail(e)}));
  offs.push(NET.sub(`secrets/${code}/${S.uid}`,v=>{S.sec=v;draw_()}));
@@ -88,31 +104,30 @@ function enter(code){
 function exit(){while(offs.length)offs.pop()();stopMotion();awake(false);S.code=null;S.room=null;S.sec=null;S.sheet=null;S.l={};S.h=null;history.replaceState(null,'',location.pathname);S.scr=S.nick&&S.uid?'rooms':'home';if(S.scr==='rooms')watchRooms(true);draw_()}
 async function leave(){
  const c=S.code,o=live().filter(u=>u!==S.uid),h=host();if(!c)return;while(offs.length)offs.pop()();
- try{await NET.undisc(`rooms/${c}/p/${S.uid}/on`);
+ try{await NET.undisc('rooms/'+c);await NET.undisc(`rooms/${c}/p/${S.uid}/on`);S.arm=false;store.set('last',null);
   if(h&&o.length){await NET.undisc('list/'+c);await NET.upd(`rooms/${c}`,{host:o[0]})}
   if(h&&!o.length){await NET.undisc('list/'+c);await NET.del('list/'+c);await NET.del('votes/'+c);await NET.del('secrets/'+c);await NET.del('rooms/'+c)}
   else await NET.del(`rooms/${c}/p/${S.uid}`)}catch(e){console.warn(e)}
  exit()}
 async function create(name,pub){
  await connect();
- for(let i=0;i<12;i++){const c=String(1000+Math.floor(Math.random()*9000));const old=await NET.get('rooms/'+c);
+ for(let i=0;i<12;i++){const c=newCode(),old=await NET.get('rooms/'+c);
   if(old&&old.at>NET.now()-432e5)continue;
-  await NET.set('rooms/'+c,{host:S.uid,name,pub:!!pub,at:NET.TS,p:{[S.uid]:{nick:S.nick,on:true,at:NET.now()}}});stat('room');return enter(c)}
+  await make(c,name,pub);stat('room');S.jt=0;return enter(c)}
  throw new Error('방이 꽉 찼어요. 잠시 후 다시 해주세요')}
-async function join(c){
+async function join(c,mk,name){ // mk: 초대 링크로 왔는데 방이 비어서 사라졌으면 같은 코드로 다시 열어요
  await connect();if(!/^\d{4}$/.test(c))return toast('초대 코드는 숫자 4자리예요');
- const v=await NET.get('rooms/'+c);if(!v||!v.p)return toast('그런 방이 없어요. 코드를 확인해 주세요');
+ const v=await NET.get('rooms/'+c);if(!v||!v.p){if(!mk)return toast('그런 방이 없어요. 코드를 확인해 주세요');const ok=await make(c,name||'친구 모임 방',false).then(()=>true,()=>false);if(ok){stat('room');S.jt=0;return enter(c)}return join(c)}
  if(v.ban&&v.ban[S.uid])return toast('들어갈 수 없는 방이에요');
  const o=Object.entries(v.p).filter(([u,x])=>u!==S.uid&&x.on);
  if(o.length>=10)return toast('방이 꽉 찼어요. 10명까지 들어올 수 있어요');
  let n=S.nick,i=2;while(o.some(([,x])=>x.nick===n))n=S.nick.slice(0,8)+i++;
  const old=v.p[S.uid];
- await NET.set(`rooms/${c}/p/${S.uid}`,{nick:n,on:true,at:old?old.at:NET.now()});enter(c)}
-function invite(){const u=location.origin+location.pathname+'#r='+S.code,t=`깔깔슨에서 ${S.nick}이(가) 불러요! 코드 ${S.code}`;
- if(navigator.share)navigator.share({title:'깔깔슨',text:t,url:u}).catch(()=>{});
- else if(navigator.clipboard)navigator.clipboard.writeText(t+' '+u).then(()=>toast('초대 링크를 복사했어요. 카톡에 붙여넣으세요'),()=>toast('초대 코드 '+S.code));
- else toast('초대 코드 '+S.code)}
-
+ await NET.set(`rooms/${c}/p/${S.uid}`,{nick:n,on:true,at:old?old.at:NET.now()});S.jt=NET.now();enter(c)}
+async function invite(c=S.code){c=typeof c==='string'&&c?c:S.code;const u=location.origin+location.pathname+'#r='+c,t=`깔깔슨에서 ${S.nick}이(가) 불러요! 코드 ${c}`;
+ if(navigator.share)try{await navigator.share({title:'깔깔슨',text:t,url:u});return true}catch(e){if(e&&e.name==='AbortError')return false}
+ if(navigator.clipboard)try{await navigator.clipboard.writeText(t+' '+u);toast('초대 링크를 복사했어요. 카톡에 붙여넣으세요');return true}catch{}
+ toast('초대 코드 '+c);return true}
 /* ===== 게임 시작과 진행 (방장 폰이 진행을 맡아요) ===== */
 function base(k,pl,x){return{k,pl,nm:Object.fromEntries(pl.map(u=>[u,nm(u)])),id:Math.floor(Math.random()*1e9),...x}}
 const stat=k=>{const d=new Date(NET.now()+324e5).toISOString().slice(0,10);NET.set(`stats/${d}/${k}`,{'.sv':{increment:1}}).catch(()=>{})};
@@ -274,7 +289,6 @@ function view(){
 function sheetView(){const s=S.sheet;if(!s)return'';let h='';
  if(s.t==='game'){const G=GAMES[s.k];h=`<div class="row" style="align-items:flex-start"><h1 class="d">${G.n}</h1><button type="button" data-a="close" style="height:44px;border:0;background:none;font-weight:700">닫기</button></div><p class="p b">${G.d}<br>${G.p}</p>${s.how||!S.room?`<ol>${G.h.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${!S.room?'':`<button type="button" class="btn w sm" data-a="how" aria-expanded="${!!s.how}">${s.how?'게임방법 접기':'게임방법 보기'}</button>`}${s.k==='vote'&&S.room&&host()?`<div class="seg"><button type="button" class="${s.open?'':'on'}" data-a="anon" data-v="1">익명</button><button type="button" class="${s.open?'on':''}" data-a="anon" data-v="">공개</button></div>`:''}${!S.room?btn('방 만들기','mk'):host()?btn('시작하기','go'):'<p class="p b c">시작은 방장이 할 수 있어요</p>'}`}
  if(s.t==='mk')h=`<h1 class="d">방 만들기</h1><form data-f="mk" style="display:flex;flex-direction:column;gap:12px"><label for="rn">방 이름</label><input class="box" id="rn" maxlength="14" value="${esc((S.nick+'네 방').slice(0,14))}"><div class="seg"><button type="button" class="${s.pub?'':'on'}" data-a="pub" data-v="">초대한 사람만</button><button type="button" class="${s.pub?'on':''}" data-a="pub" data-v="1">공개</button></div><p class="p">${s.pub?'방 목록에 떠서 모르는 사람도 들어올 수 있어요.':'목록에 안 보여요. 링크나 코드로만 들어와요.'}</p><button class="btn d">만들기</button></form>`;
- if(s.t==='inv')h=`<h1 class="d">방 준비 완료!</h1><p class="p">초대한 친구만 들어올 수 있는 방이에요. 링크를 보내거나 숫자 코드를 알려주세요.</p><div class="card c"><p class="p b">초대 코드</p><p class="d" style="font-size:56px;line-height:1.1">${S.code}</p></div>${btn('초대 링크 보내기','invsend')}`;
  if(s.t==='ask')h=`<h1 class="d" style="font-size:32px">${esc(s.q)}</h1><div class="two">${btn('아니요','close','w')}${btn(esc(s.y),'yes')}</div>`;
  return`<div class="sheet" role="dialog" aria-modal="true"><button type="button" class="x" aria-label="닫기" data-a="close"></button><div class="in">${h}</div></div>`}
 let lastV='',lastS='',lastK='';
@@ -322,7 +336,7 @@ const cast=()=>{const g=g_(),p=S.l.pick;if(!p||S.l.sent)return;S.l.sent=true;dra
 const A={
  rename(){watchRooms(false);S.scr='home';draw_()},mk(){S.sheet={t:'mk',pub:false};draw_()},pub(v){S.sheet.pub=!!v;draw_()},
  join:v=>guard(()=>join(v)),close(){S.sheet=null;draw_()},yes(){const f=S.sheet.f;S.sheet=null;draw_();f()},
- invnew(){guard(async()=>{await create((S.nick+'네 방').slice(0,14),false);if(S.code)S.sheet={t:'inv'}})},invsend(){S.sheet=null;draw_();invite()},
+ invnew(){if(S.busy)return;const c=S.ic||newCode();invite(c).then(ok=>{if(ok&&!S.code)guard(async()=>{S.ic=null;await join(c,true,(S.nick+'네 방').slice(0,14))})})},
  leave(){S.room?ask('방에서 나갈까요?','나가기',leave):leave()},invite,
  chip(u){if(host()&&u!==S.uid)ask(`${nm(u)}, 내보낼까요?`,'내보내기',()=>NET.upd(R(),{['p/'+u]:null,['ban/'+u]:true}).catch(fail))},
  game(k){S.sheet={t:'game',k};draw_()},how(){S.sheet.how=!S.sheet.how;draw_()},anon(v){S.sheet.open=!v;draw_()},
@@ -345,13 +359,13 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
  if(f==='nick'){const n=$('#nick').value.trim().replace(/\s+/g,' ');if(!n)return toast('닉네임을 넣어주세요');if(BAD.test(n))return toast('다른 닉네임으로 해주세요');S.nick=n;store.set('nick',n);
-  guard(async()=>{await connect();const w=S.want;S.want=null;if(w)await join(w);if(!S.code){S.scr='rooms';watchRooms(true)}})}
+  guard(async()=>{await connect();const w=S.want;S.want=null;if(w)await join(w,true);if(!S.code){S.scr='rooms';watchRooms(true)}})}
  if(f==='code')guard(()=>join($('#code').value.trim()));
  if(f==='mk'){const n=$('#rn').value.trim()||S.nick+'네 방';if(BAD.test(n))return toast('다른 방 이름으로 해주세요');const p=S.sheet.pub;S.sheet=null;guard(()=>create(n.slice(0,14),p))}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.code){awake(true);present()}});
 function hash(){const m=/r=(\d{4})/.exec(location.hash);return m&&m[1]}
 window.addEventListener('hashchange',()=>{const c=hash();if(c&&c!==S.code){if(S.code)return;S.want=c;S.scr='home';draw_()}});
-setInterval(()=>{if(S.room){hostWatch();hostTick()}},250);
+setInterval(()=>{if(S.room){hostWatch();hostTick();armTick();const m=P()[S.uid];if(m&&!m.on&&S.online&&Date.now()-(S.pt||0)>2000){S.pt=Date.now();present()}}},250);
 setInterval(()=>{if(S.room)tickUI()},80);
 setInterval(()=>{if(S.scr==='rooms')draw_()},20000);
 S.want=hash();draw_();
