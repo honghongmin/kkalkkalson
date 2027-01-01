@@ -73,7 +73,7 @@ async function freeCode(){for(let i=0;i<8;i++){const c=newCode();if(!await NET.g
 // 예전에 내가 방장이던 방에 아무도 없으면 지워요
 async function sweepOwn(){try{const c=store.get('last');if(!c||c===S.want||c===S.code)return;const v=await NET.get('rooms/'+c);if(v&&v.host===S.uid&&c!==S.code&&!Object.values(v.p||{}).some(x=>x.on)){await NET.del('list/'+c);await NET.del('votes/'+c);await NET.del('secrets/'+c);await NET.del('rooms/'+c)}store.set('last',null)}catch(e){console.warn(e)}}
 // 혼자 남은 방은 내 연결이 끊기면 서버가 바로 지워요. 돌아오면 같은 코드로 다시 열려요
-async function armTick(){const c=S.code,r=S.room;if(!c||!r||!S.online||S.ab)return;const solo=host()&&!r.g&&live().length===1&&isOn(S.uid);const late=host()&&live().length>1&&Date.now()-(S.at||0)>1500&&live().some(u=>u!==S.uid&&P()[u].at>r.at); // 새로 온 사람이 있으면 방 시각을 새로 찍어요
+async function armTick(){const c=S.code,r=S.room;if(!c||!r||!S.online||S.ab)return;const solo=host()&&(!r.g||ended(r.g))&&live().length===1&&isOn(S.uid);const late=host()&&live().length>1&&Date.now()-(S.at||0)>1500&&live().some(u=>u!==S.uid&&P()[u].at>r.at); // 새로 온 사람이 있으면 방 시각을 새로 찍어요
  if(solo===!!S.arm&&!late)return;S.ab=true;S.at=Date.now();
  try{if(solo&&!S.arm){S.arm=true;await NET.disc('rooms/'+c,null)}
   else{if(S.arm){S.arm=false;await NET.undisc('rooms/'+c);await NET.disc(`rooms/${c}/p/${S.uid}/on`,false)}if(host())await NET.upd('rooms/'+c,{at:NET.TS})}}catch(e){console.warn(e)}finally{S.ab=false}}
@@ -234,7 +234,8 @@ const btn=(t,a,c='',v='',x='')=>`<button type="button" class="btn d ${c}" data-a
 const top_=(l,r='')=>`<div class="top">${l?`<button type="button" data-a="${l[0]}">${l[1]}</button>`:'<span></span>'}<span class="brand d">${FACE()}깔깔슨</span><span>${r}</span></div>`;
 const gtop=(r='')=>top_(host()?['stop','게임 끝내기']:['leave','나가기'],r);
 const scr=(c,h)=>`<div class="s ${c}">${h}</div>`;
-const again=(t='한 판 더')=>host()?`<div class="two">${btn('다른 게임','stop','w')}${btn(t,'again')}</div>`:`<p class="p b c wait">방장이 다음 판을 준비해요</p>`;
+const ended=g=>!!g&&['res','boom'].includes(g.ph);
+const again=(t='한 판 더',a='again')=>`${host()?btn(t,a):'<p class="p b c wait">방장이 다음 판을 준비해요</p>'}<div class="two">${btn('방 나가기','leave','o sm')}${btn('방으로 돌아가기','back','w sm')}</div>`;
 const waitN=g=>{const l=act(g).filter(u=>!(g.dn||{})[u]);return l.length?`기다리는 중: ${l.map(nme).join(', ')}`:'다 됐어요!'};
 const namesG=(g,a)=>`<div class="names">${g.pl.filter(u=>u!==S.uid).map(u=>`<button type="button" class="${S.l.pick===u?'on':''}" aria-pressed="${S.l.pick===u}" data-a="${a}" data-v="${u}">${nme(u)}</button>`).join('')}</div>`;
 const share_=`<button type="button" class="btn o sm" data-a="card">결과 카드 공유</button>`;
@@ -247,7 +248,7 @@ spec:g=>scr('bg-'+g.k,`${top_(['leave','나가기'])}<div class="grow art">${FAC
 vote(g){const me=(g.dn||{})[S.uid]||S.l.sent,t=gtop(g.i+'번째 질문'),q=`<div class="card d q">${esc(g.q)}</div>`;
  if(g.ph==='ask')return scr('bg-vote',`${t}<div class="grow art" style="margin:0 -20px;max-height:190px">${HANDS}</div>${q}${me?`<p class="p b c" style="font-size:20px">투표 완료!</p><p class="p c">${waitN(g)}</p><div class="grow"></div>${host()?btn('그만 기다리고 결과 보기','tally','w'):''}`:`${namesG(g,'pick')}<p class="p b c">${g.anon?'익명이에요. 몇 표인지만 나와요':'공개예요! 누가 찍었는지 다 나와요'}</p>${btn('이 사람으로 확정','cast','','',S.l.pick?'':'disabled')}`}`);
  const n=g.cnt||{},L=[...g.pl].filter(u=>n[u]).sort((a,b)=>n[b]-n[a]),tp=g.top||[],tot=Object.values(n).reduce((a,b)=>a+b,0);
- return scr('bg-vote',`${t}${q}<h1 class="d c pop">${!tp.length?'아무도 안 찍었어요':tp.length===1&&n[tp[0]]===tot&&tot>2?`만장일치! ${nme(tp[0])}`:tp.map(nme).join(', ')+' 당첨!'}</h1><div class="grow bar">${L.map(u=>`<div class="${tp.includes(u)?'top1':''}"><span class="row"><span>${nme(u)}</span><span>${n[u]}표</span></span>${g.who?`<small>찍은 사람: ${g.pl.filter(x=>g.who[x]===u).map(nme).join(', ')}</small>`:''}</div>`).join('')}</div>${tp.length?share_:''}${host()?`<div class="two">${btn('다른 게임','stop','w')}${btn('다음 질문','nextq')}</div>`:again()}`)},
+ return scr('bg-vote',`${t}${q}<h1 class="d c pop">${!tp.length?'아무도 안 찍었어요':tp.length===1&&n[tp[0]]===tot&&tot>2?`만장일치! ${nme(tp[0])}`:tp.map(nme).join(', ')+' 당첨!'}</h1><div class="grow bar">${L.map(u=>`<div class="${tp.includes(u)?'top1':''}"><span class="row"><span>${nme(u)}</span><span>${n[u]}표</span></span>${g.who?`<small>찍은 사람: ${g.pl.filter(x=>g.who[x]===u).map(nme).join(', ')}</small>`:''}</div>`).join('')}</div>${tp.length?share_:''}${again('다음 질문','nextq')}`)},
 liar(g){const s=S.sec||{},t=gtop('라이어 1명'),cat=`<div class="c"><h1 class="d" style="color:#FFC917">주제: ${esc(g.cat)}</h1></div>`;
  const flip=(big)=>{const o=S.l.show,b=!o?'':s.l?'style="background:#FF4B2E"':'style="background:#fff"';return`<button type="button" class="flip" ${b} data-a="flip"><span>${!o?'옆 사람 몰래':s.l?'당신은':'내 단어'}</span><span class="d">${!o?'눌러서 보기':s.l?'라이어!':esc(s.w||'...')}</span><span>${!o?'나만 보세요':s.l?'주제만 보고 아는 척하세요':'다시 누르면 가려져요'}</span></button>`};
  if(g.ph==='see'){const d=(g.dn||{})[S.uid];return scr('bg-liar',`${t}<div class="grow art" style="margin:0 -20px">${LIARART}</div>${cat}${flip()}<p class="p c">${d?waitN(g):'라이어는 주제만 알고 단어는 몰라요.'}</p>${d?(host()?btn('그만 기다리고 시작','liargo','w'):''):btn('다 봤어요','done','w','',S.l.seen?'':'disabled')}`)}
@@ -285,7 +286,7 @@ deb(g){const me=S.uid,mc=g.mc===me,t=gtop(g.ph==='mc'?'':'엠씨 '+nme(g.mc)),c=
 function view(){
  if(S.scr==='home')return V.home();if(S.scr==='rooms')return V.rooms();
  if(!S.room)return scr('',`${top_(['leave','나가기'])}<div class="grow art">${FACE(180)}</div><h1 class="d c">들어가는 중</h1><div class="grow"></div>`);
- const g=g_();if(!g)return V.lobby();if(!inG(g))return V.spec(g);return V[g.k](g)}
+ const g=g_();if(!g||(ended(g)&&S.back===g.id))return V.lobby();if(!inG(g))return V.spec(g);return V[g.k](g)}
 function sheetView(){const s=S.sheet;if(!s)return'';let h='';
  if(s.t==='game'){const G=GAMES[s.k];h=`<div class="row" style="align-items:flex-start"><h1 class="d">${G.n}</h1><button type="button" data-a="close" style="height:44px;border:0;background:none;font-weight:700">닫기</button></div><p class="p b">${G.d}<br>${G.p}</p>${s.how||!S.room?`<ol>${G.h.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${!S.room?'':`<button type="button" class="btn w sm" data-a="how" aria-expanded="${!!s.how}">${s.how?'게임방법 접기':'게임방법 보기'}</button>`}${s.k==='vote'&&S.room&&host()?`<div class="seg"><button type="button" class="${s.open?'':'on'}" data-a="anon" data-v="1">익명</button><button type="button" class="${s.open?'on':''}" data-a="anon" data-v="">공개</button></div>`:''}${!S.room?btn('방 만들기','mk'):host()?btn('시작하기','go'):'<p class="p b c">시작은 방장이 할 수 있어요</p>'}`}
  if(s.t==='mk')h=`<h1 class="d">방 만들기</h1><form data-f="mk" style="display:flex;flex-direction:column;gap:12px"><label for="rn">방 이름</label><input class="box" id="rn" maxlength="14" value="${esc((S.nick+'네 방').slice(0,14))}"><div class="seg"><button type="button" class="${s.pub?'':'on'}" data-a="pub" data-v="">초대한 사람만</button><button type="button" class="${s.pub?'on':''}" data-a="pub" data-v="1">공개</button></div><p class="p">${s.pub?'방 목록에 떠서 모르는 사람도 들어올 수 있어요.':'목록에 안 보여요. 링크나 코드로만 들어와요.'}</p><button class="btn d">만들기</button></form>`;
@@ -342,6 +343,7 @@ const A={
  game(k){S.sheet={t:'game',k};draw_()},how(){S.sheet.how=!S.sheet.how;draw_()},anon(v){S.sheet.open=!v;draw_()},
  go(){const s=S.sheet;S.sheet=null;draw_();start(s.k,{anon:!s.open})},
  stop(){const g=g_();g&&['res','boom'].includes(g.ph)?stopGame():ask('게임을 끝낼까요?','끝내기',stopGame)},
+ back(){const g=g_();if(host())return stopGame();S.back=g&&g.id;S.sheet=null;draw_();window.scrollTo(0,0)}, // 방장은 모두 함께, 나머지는 혼자 먼저 방으로
  again(){const g=g_();start(g.k,{anon:g.anon})},
  pick(u){S.l.pick=u;draw_()},cast,tally(){const g=g_();if(host())tally(g).catch(fail)},
  nextq(){const g=g_();if(host())put({ph:'ask',q:draw('vote'),i:g.i+1,cnt:null,top:null,who:null,dn:null})},

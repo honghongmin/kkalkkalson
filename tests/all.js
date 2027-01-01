@@ -12,7 +12,7 @@ const by=u=>all.find(x=>x.uid===u);const H=()=>by(get('rooms/'+code+'/host'));
 // 지목투표
 await go('vote');for(const x of all){const v=x===all[1]?all[2].uid:all[1].uid;await tap(x,'pick',v);if(x===a)await shot(a,'vote');await tap(x,'cast')}
 await until(()=>g().ph==='res','vote res');if(g().cnt[all[1].uid]!==4||g().who)throw Error('투표 집계');await w(400);await shot(a,'vote_res');ok('지목투표 익명 '+JSON.stringify(g().cnt));if(get('votes/'+code))throw Error('투표 기록 남음');
-await tap(a,'nextq');await until(()=>g().ph==='ask','next');for(const x of all.slice(0,4))await (await tap(x,'pick',all[4].uid),tap(x,'cast'));await tap(a,'tally');await until(()=>g().ph==='res','tally');if(g().cnt[all[4].uid]!==4)throw Error('수동집계');await tap(a,'stop');await until(()=>!g(),'stop');ok('다음 질문, 끝내기');
+await shot(all[2],'vote_res_s');await tap(all[1],'back');await until(async()=>(await txt(all[1])).includes('민수네 방'),'혼자 방으로');if(g().ph!=='res')throw Error('남의 결과가 사라짐');await shot(all[1],'back');ok('결과에서 방으로 돌아가기');await tap(a,'nextq');await until(()=>g().ph==='ask','next');await until(()=>has(all[1],'pick'),'다음 질문이면 다시 게임으로');for(const x of all.slice(0,4))await (await tap(x,'pick',all[4].uid),tap(x,'cast'));await tap(a,'tally');await until(()=>g().ph==='res','tally');if(g().cnt[all[4].uid]!==4)throw Error('수동집계');await tap(a,'stop');await until(()=>!g(),'stop');ok('다음 질문, 끝내기');
 // 라이어
 await go('liar');await w(400);await shot(a,'liar_see');for(const x of all){await tap(x,'flip');if(x===a)await shot(a,'liar_card');await tap(x,'done')}
 await until(()=>g().ph==='talk','talk');const L=get('secrets/'+code+'/_h');let liarTxt=0;for(const x of all){const s=get('secrets/'+code+'/'+x.uid);if(s.l)liarTxt++}if(liarTxt!==1)throw Error('라이어 수');await w(300);await shot(all[2],'liar_talk');
