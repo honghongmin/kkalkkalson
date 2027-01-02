@@ -1,5 +1,5 @@
 'use strict';
-const N={deb:'아무말대잔치',vote:'지목투표',liar:'라이어게임',race:'흔들기경마',bomb:'폭탄돌리기'},MAX={deb:26,vote:26,liar:8,bomb:14};
+const N={deb:'아무말대잔치',vote:'지목투표',liar:'라이어게임',race:'흔들기경마',bomb:'폭탄돌리기',chain:'끝말잇기'},MAX={deb:26,vote:26,liar:8,bomb:14};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={u:undefined,ok:null,tab:'now',k:'deb',q:'',cat:'',rooms:null,topics:{},stats:{},notice:'',edit:null};
 let tt;const toast=m=>{$('#t').textContent=m;$('#t').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#t').classList.remove('on'),2400)};
